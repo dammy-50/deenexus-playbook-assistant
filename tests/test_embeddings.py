@@ -128,3 +128,11 @@ def test_gemini_llm_model_defaults_to_current_alias(monkeypatch):
 def test_gemini_llm_model_can_be_overridden_by_env(monkeypatch):
     monkeypatch.setenv("GEMINI_MODEL", "gemini-flash-lite-latest")
     assert GeminiLLM(client=object()).model == "gemini-flash-lite-latest"
+
+
+def test_judge_uses_its_own_lighter_model_by_default(monkeypatch):
+    from playbook_assistant.llm import gemini_judge
+
+    monkeypatch.delenv("GEMINI_JUDGE_MODEL", raising=False)
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-flash-latest")
+    assert gemini_judge().model == "gemini-flash-lite-latest"

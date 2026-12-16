@@ -12,6 +12,8 @@ import re
 import statistics
 import time
 from collections import defaultdict
+from collections.abc import Callable
+from pathlib import Path
 
 from . import config
 from .answer import answer, build_context
@@ -81,28 +83,47 @@ def _summary(rows: list[dict], judge) -> dict:
     return out
 
 
+def _load_checkpoint(path: Path | None) -> dict[str, dict]:
+    if path is None or not path.exists():
+        return {}
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+    return {r["id"]: r for r in rows}
+
+
 def run_eval(items: list[dict], retriever, llm, judge=None,
-             min_score: float = config.MIN_SCORE) -> dict:
+             min_score: float = config.MIN_SCORE, checkpoint: Path | None = None,
+             progress: Callable[[str], None] | None = None) -> dict:
+    """Score every item. With a checkpoint file, each finished question is saved as it
+    completes and skipped on the next run, so a quota stop loses nothing."""
+    done = _load_checkpoint(checkpoint)
     rows = []
-    for item in items:
+    for i, item in enumerate(items, 1):
+        if item["id"] in done:
+            rows.append(done[item["id"]])
+            continue
         hits = retriever.search(item["question"])
         start = time.perf_counter()
         result = answer(item["question"], retriever, llm, min_score)
-        rows.append({
+        latency = (time.perf_counter() - start) * 1000
+        context = build_context([h for h in hits if h.score >= min_score])
+        row = {
             "id": item["id"], "tag": item["tag"], "gold": item.get("gold_headings", []),
             "retrieved": [h.chunk.heading for h in hits],
-            "answer": result.text, "refused": result.refused,
-            "context": build_context([h for h in hits if h.score >= min_score]),
-            "latency_ms": (time.perf_counter() - start) * 1000,
-        })
-        row = rows[-1]
-        row["faithfulness"] = (judge_one(row["answer"], row["context"], judge)
-                               if judge is not None and not row["refused"] else None)
+            "answer": result.text, "refused": result.refused, "latency_ms": latency,
+            "faithfulness": (judge_one(result.text, context, judge)
+                             if judge is not None and not result.refused else None),
+        }
+        rows.append(row)
+        if checkpoint is not None:
+            with checkpoint.open("a", encoding="utf-8") as f:
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        if progress is not None:
+            progress(f"[{i}/{len(items)}] {item['id']} {'refused' if row['refused'] else 'answered'}")
     by_tag = defaultdict(list)
     for r in rows:
         by_tag[r["tag"]].append(r)
     return {
         "overall": _summary(rows, judge),
         "by_tag": {t: _summary(rs, judge) for t, rs in sorted(by_tag.items())},
-        "items": [{k: v for k, v in r.items() if k != "context"} for r in rows],
+        "items": rows,
     }
