@@ -1,0 +1,50 @@
+{"id": "core-01", "question": "What are the nine stops every machine learning project follows?", "gold_headings": ["Every project rides the same route"], "tag": "core"}
+{"id": "core-02", "question": "How should I read each stop in the ML playbook?", "gold_headings": ["How to read each stop"], "tag": "core"}
+{"id": "core-03", "question": "What are the three rules I must never break when modelling?", "gold_headings": ["Three rules you never break"], "tag": "core"}
+{"id": "core-04", "question": "Why should I never look at the test set while building a model?", "gold_headings": ["Three rules you never break"], "tag": "core"}
+{"id": "core-05", "question": "How do I know whether my problem is supervised, unsupervised or reinforcement learning?", "gold_headings": ["Which kind of machine learning?"], "tag": "core"}
+{"id": "core-06", "question": "Is it supervised learning if my spreadsheet has an answer column?", "gold_headings": ["Quick test", "Same route, a few different stops"], "tag": "core"}
+{"id": "core-07", "question": "I want to sort customers into groups but have no labels. Which type of ML is that?", "gold_headings": ["Still confused?", "Which kind of machine learning?"], "tag": "core"}
+{"id": "core-08", "question": "When should I choose my evaluation metric?", "gold_headings": ["Choose how you score, before you train"], "tag": "core"}
+{"id": "core-09", "question": "Why is accuracy misleading for fraud detection?", "gold_headings": ["The accuracy trap"], "tag": "core"}
+{"id": "core-10", "question": "How do I score a clustering model when there are no answers?", "gold_headings": ["No answers to score against"], "tag": "core"}
+{"id": "core-11", "question": "How do I measure a reinforcement learning agent?", "gold_headings": ["Score the behaviour"], "tag": "core"}
+{"id": "core-12", "question": "Why should I try several models instead of one?", "gold_headings": ["Why you always try several models"], "tag": "core"}
+{"id": "core-13", "question": "What is the rent prediction case study about?", "gold_headings": ["How much should this flat cost?"], "tag": "core"}
+{"id": "core-14", "question": "What data do we have for predicting Lagos flat rents?", "gold_headings": ["2,400 past listings"], "tag": "core"}
+{"id": "core-15", "question": "What does success look like for the rent model?", "gold_headings": ["How much should this flat cost?"], "tag": "core"}
+{"id": "core-16", "question": "What problem does the digital lender have with loan defaults?", "gold_headings": ["Will this borrower pay back?"], "tag": "core"}
+{"id": "core-17", "question": "What target should the loan default model hit before payout?", "gold_headings": ["Will this borrower pay back?"], "tag": "core"}
+{"id": "core-18", "question": "Which columns are in the 8,000 past loans dataset?", "gold_headings": ["8,000 past loans"], "tag": "core"}
+{"id": "core-19", "question": "How can the Kano fabric store group its customers?", "gold_headings": ["Who are our customers?"], "tag": "core"}
+{"id": "core-20", "question": "What do the customer clusters look like in the PCA view?", "gold_headings": ["What the clusters look like", "Who are our customers?"], "tag": "core"}
+{"id": "core-21", "question": "How can a traffic light learn to reduce waiting time?", "gold_headings": ["Can the traffic light learn?"], "tag": "core"}
+{"id": "core-22", "question": "What does the traffic light agent see and what actions can it take?", "gold_headings": ["What the agent works with"], "tag": "core"}
+{"id": "core-23", "question": "What should I check in stops 1 to 3 of my project?", "gold_headings": ["Stops 1 to 3"], "tag": "core"}
+{"id": "core-24", "question": "How do I make sure the model contest is fair?", "gold_headings": ["Stops 4 to 6"], "tag": "core"}
+{"id": "core-25", "question": "Should I tune hyperparameters on the test set?", "gold_headings": ["Stops 7 and 8", "Three rules you never break"], "tag": "core"}
+{"id": "core-26", "question": "How do I explain and hand over my model at the end?", "gold_headings": ["Stop 9"], "tag": "core"}
+{"id": "core-27", "question": "What questions will my lecturer ask me to justify my choices?", "gold_headings": ["Justify every choice"], "tag": "core"}
+{"id": "core-28", "question": "How do I write a problem statement for my own project?", "gold_headings": ["write your own problem statement"], "tag": "core"}
+{"id": "core-29", "question": "Give me some Nigerian project ideas to practise machine learning.", "gold_headings": ["Naija project ideas"], "tag": "core"}
+{"id": "core-30", "question": "How should I work with AI as a data analyst?", "gold_headings": ["Think first. Then let AI work."], "tag": "core"}
+{"id": "core-31", "question": "What should I do before opening the data file?", "gold_headings": ["Understand the task"], "tag": "core"}
+{"id": "core-32", "question": "What should I look for when I first open a dataset?", "gold_headings": ["Look at your data"], "tag": "core"}
+{"id": "core-33", "question": "How do I clean my data before analysis?", "gold_headings": ["Clean the data"], "tag": "core"}
+{"id": "core-34", "question": "When should I join or connect tables?", "gold_headings": ["Connect your tables"], "tag": "core"}
+{"id": "core-35", "question": "How do I explore a dataset before analysing it?", "gold_headings": ["Explore the data"], "tag": "core"}
+{"id": "core-36", "question": "How do I check an answer before I explain it?", "gold_headings": ["Analyse, then explain"], "tag": "core"}
+{"id": "core-37", "question": "How do I check Python code that AI wrote for me?", "gold_headings": ["Read what AI wrote in Python"], "tag": "core"}
+{"id": "core-38", "question": "What parts should my data analysis report have?", "gold_headings": ["Write the report"], "tag": "core"}
+{"id": "core-39", "question": "How should I build my presentation slides?", "gold_headings": ["Build the slides"], "tag": "core"}
+{"id": "core-40", "question": "How do I score my own analytics project?", "gold_headings": ["Score yourself"], "tag": "core"}
+{"id": "informal-1", "question": "abeg how I go clean my data before I start?", "gold_headings": ["Clean the data"], "tag": "informal"}
+{"id": "informal-2", "question": "wetin be the rules wey I no suppose break for ML?", "gold_headings": ["Three rules you never break"], "tag": "informal"}
+{"id": "informal-3", "question": "my boss wan make I present the analysis, how I go do am well?", "gold_headings": ["Present it well"], "tag": "informal"}
+{"id": "informal-4", "question": "na which kind ML be this one, I no get answer column o", "gold_headings": ["Which kind of machine learning?", "Still confused?"], "tag": "informal"}
+{"id": "informal-5", "question": "pls hw do i know if model dey overfit or the test score na lie", "gold_headings": ["Three rules you never break", "Stops 7 and 8"], "tag": "informal"}
+{"id": "oos-1", "question": "What is the capital of France?", "gold_headings": [], "tag": "out_of_scope"}
+{"id": "oos-2", "question": "Who won the 2018 FIFA World Cup?", "gold_headings": [], "tag": "out_of_scope"}
+{"id": "oos-3", "question": "Give me a recipe for jollof rice.", "gold_headings": [], "tag": "out_of_scope"}
+{"id": "oos-4", "question": "What is the current exchange rate of the naira to the dollar?", "gold_headings": [], "tag": "out_of_scope"}
+{"id": "oos-5", "question": "How do I renew my Nigerian international passport?", "gold_headings": [], "tag": "out_of_scope"}
