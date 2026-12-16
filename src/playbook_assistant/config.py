@@ -4,7 +4,9 @@ from pathlib import Path
 
 EMBED_MODEL = "gemini-embedding-001"
 EMBED_DIM = 768
-GEN_MODEL = "gemini-2.5-flash"
+# Google's alias for its current Flash model; pinned names get retired for new users.
+# Override with the GEMINI_MODEL environment variable (or Colab secret).
+GEN_MODEL = "gemini-flash-latest"
 CLAUDE_MODEL = "claude-opus-5-5"
 
 CHUNK_MAX_CHARS = 1200

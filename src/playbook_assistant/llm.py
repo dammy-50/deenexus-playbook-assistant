@@ -34,9 +34,10 @@ class FakeLLM:
 
 
 class GeminiLLM:
-    def __init__(self, model: str = config.GEN_MODEL, client=None,
+    def __init__(self, model: str | None = None, client=None,
                  sleep: Callable[[float], None] = time.sleep):
-        self.model, self._client, self.sleep = model, client, sleep
+        self.model = model or os.environ.get("GEMINI_MODEL") or config.GEN_MODEL
+        self._client, self.sleep = client, sleep
 
     @property
     def client(self):

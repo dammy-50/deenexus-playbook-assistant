@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 from playbook_assistant.embeddings import EmbeddingError, FakeEmbedder, GeminiEmbedder
+from playbook_assistant.llm import GeminiLLM
 
 
 class ApiErr(Exception):
@@ -117,3 +118,13 @@ def test_gemini_llm_gives_up_with_llm_error():
     with pytest.raises(LLMError):
         llm.generate("sys", [{"role": "user", "content": "q"}])
     assert models.calls == 4
+
+
+def test_gemini_llm_model_defaults_to_current_alias(monkeypatch):
+    monkeypatch.delenv("GEMINI_MODEL", raising=False)
+    assert GeminiLLM(client=object()).model == "gemini-flash-latest"
+
+
+def test_gemini_llm_model_can_be_overridden_by_env(monkeypatch):
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-flash-lite-latest")
+    assert GeminiLLM(client=object()).model == "gemini-flash-lite-latest"
