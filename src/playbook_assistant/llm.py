@@ -65,6 +65,11 @@ class GeminiLLM:
         return (resp.text or "").strip()
 
 
+def gemini_judge() -> GeminiLLM:
+    """The evaluation judge: a separate, lighter model so it draws on its own quota."""
+    return GeminiLLM(model=os.environ.get("GEMINI_JUDGE_MODEL") or config.JUDGE_MODEL)
+
+
 class ClaudeLLM:
     """Claude via the official SDK, with server-side refusal fallbacks enabled."""
 

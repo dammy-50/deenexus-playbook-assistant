@@ -14,9 +14,9 @@ import sys
 from pathlib import Path
 
 from playbook_assistant import config
-from playbook_assistant.embeddings import FakeEmbedder, GeminiEmbedder
+from playbook_assistant.embeddings import EmbeddingError, FakeEmbedder, GeminiEmbedder
 from playbook_assistant.evaluate import missing_gold, run_eval
-from playbook_assistant.llm import ClaudeLLM, FakeLLM, GeminiLLM
+from playbook_assistant.llm import ClaudeLLM, FakeLLM, GeminiLLM, LLMError, gemini_judge
 from playbook_assistant.retriever import Retriever
 from playbook_assistant.vectorstore import NumpyVectorStore
 
@@ -33,6 +33,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--store", choices=["numpy", "pg"], default="numpy")
     p.add_argument("--check-gold", action="store_true",
                    help="only check every gold heading exists in the index, then exit")
+    p.add_argument("--fresh", action="store_true",
+                   help="ignore saved progress and start the evaluation again")
     p.add_argument("--fake", action="store_true", help="offline: fake embeddings, fake model")
     args = p.parse_args(argv)
 
@@ -55,8 +57,20 @@ def main(argv: list[str] | None = None) -> int:
     else:
         embedder = GeminiEmbedder(dim=store.dim)
         llm = ClaudeLLM() if args.llm == "claude" else GeminiLLM()
-        judge = llm
-    report = run_eval(items, Retriever(store, embedder), llm, judge=judge, min_score=args.min_score)
+        judge = llm if args.llm == "claude" else gemini_judge()
+    checkpoint = args.out.with_name(args.out.stem + ".progress.jsonl")
+    if args.fresh:
+        checkpoint.unlink(missing_ok=True)
+    try:
+        report = run_eval(items, Retriever(store, embedder), llm, judge=judge,
+                          min_score=args.min_score, checkpoint=checkpoint,
+                          progress=lambda line: print(line, flush=True))
+    except (LLMError, EmbeddingError) as exc:
+        saved = len(checkpoint.read_text(encoding="utf-8").splitlines()) if checkpoint.exists() else 0
+        print(f"\nStopped after {saved}/{len(items)} questions: {str(exc)[:200]}")
+        print("Progress is saved. Run the same command again later (a free-tier daily quota "
+              "resets at midnight Pacific time) and it continues where it stopped.")
+        return 2
     args.out.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
 
     cols = ["n", "hit@1", "hit@5", "faithfulness", "refusal_accuracy", "p50_ms", "p95_ms"]

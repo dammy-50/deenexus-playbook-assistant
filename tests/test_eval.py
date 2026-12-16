@@ -61,3 +61,46 @@ def test_missing_gold_reports_headings_not_in_index():
              {"id": "q3", "gold_headings": []}]
     headings = ["Guide > Clean the data > Missing values"]
     assert missing_gold(items, headings) == [("q2", "Not a real heading")]
+
+
+class _QuotaAfter(FakeLLM):
+    """Answers normally, then fails like an exhausted free-tier quota."""
+
+    def __init__(self, reply, ok_calls):
+        super().__init__(reply)
+        self.ok_calls = ok_calls
+
+    def generate(self, system, messages):
+        if len(self.calls) >= self.ok_calls:
+            from playbook_assistant.llm import LLMError
+
+            raise LLMError("429 RESOURCE_EXHAUSTED")
+        return super().generate(system, messages)
+
+
+def _items(n):
+    return [{"id": f"q{i}", "tag": "core", "question": "How do I handle missing values?",
+             "gold_headings": ["Missing values"]} for i in range(n)]
+
+
+def test_run_eval_saves_progress_and_resumes(mini_retriever, tmp_path):
+    from playbook_assistant.llm import LLMError
+
+    ckpt = tmp_path / "progress.jsonl"
+    with pytest.raises(LLMError):
+        run_eval(_items(4), mini_retriever, _QuotaAfter("Use the median [1].", 2),
+                 min_score=0.0, checkpoint=ckpt)
+    assert len(ckpt.read_text(encoding="utf-8").splitlines()) == 2
+
+    llm = FakeLLM("Use the median [1].")
+    report = run_eval(_items(4), mini_retriever, llm, min_score=0.0, checkpoint=ckpt)
+    assert len(llm.calls) == 2  # only the two unfinished questions
+    assert report["overall"]["n"] == 4
+    assert [r["id"] for r in report["items"]] == ["q0", "q1", "q2", "q3"]
+
+
+def test_run_eval_reports_progress(mini_retriever):
+    seen = []
+    run_eval(_items(2), mini_retriever, FakeLLM("Use the median [1]."), min_score=0.0,
+             progress=seen.append)
+    assert len(seen) == 2 and seen[-1].startswith("[2/2] q1")
