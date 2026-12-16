@@ -5,7 +5,7 @@ from pathlib import Path
 EMBED_MODEL = "gemini-embedding-001"
 EMBED_DIM = 768
 GEN_MODEL = "gemini-2.5-flash"
-CLAUDE_MODEL = "claude-sonnet-5-5"
+CLAUDE_MODEL = "claude-opus-5-5"
 
 CHUNK_MAX_CHARS = 1200
 CHUNK_OVERLAP = 150
