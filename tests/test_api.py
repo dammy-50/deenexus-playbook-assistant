@@ -48,3 +48,14 @@ def test_api_returns_503_on_llm_error(mini_retriever):
         "/ask", json={"session_id": "s", "question": "missing values?"})
     assert r.status_code == 503
     assert r.json()["detail"] == BUSY == "The AI service is busy. Please try again in a minute."
+
+
+def test_app_from_env_serves_health_without_api_keys(tmp_path, monkeypatch, mini_store):
+    from playbook_assistant.api import create_app_from_env
+
+    mini_store.save(tmp_path / "index")
+    monkeypatch.setenv("INDEX_DIR", str(tmp_path / "index"))
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    r = TestClient(create_app_from_env()).get("/health")
+    assert r.status_code == 200
+    assert r.json()["chunks"] == 3
