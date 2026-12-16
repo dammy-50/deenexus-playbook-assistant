@@ -17,11 +17,10 @@ from typing import Literal, Protocol
 import numpy as np
 
 from . import config
+from .retry import RetriesExhausted, call_with_retry
 
 Task = Literal["document", "query"]
 _TASK_TYPES = {"document": "RETRIEVAL_DOCUMENT", "query": "RETRIEVAL_QUERY"}
-_RETRYABLE = {429, 500, 503}
-_BACKOFF = (1, 2, 4)
 _TOKEN = re.compile(r"[a-z0-9]+")
 
 
@@ -71,19 +70,17 @@ class GeminiEmbedder:
 
     def _call(self, batch: list[str], task: Task):
         cfg = {"task_type": _TASK_TYPES[task], "output_dimensionality": self.dim}
-        for attempt in range(len(_BACKOFF)):
-            try:
-                return self.client.models.embed_content(model=self.model, contents=batch, config=cfg)
-            except Exception as exc:  # the SDK's APIError carries .code
-                code = getattr(exc, "code", None)
-                if code not in _RETRYABLE:
-                    raise EmbeddingError(f"Embedding request failed: {exc}") from exc
-                if attempt == len(_BACKOFF) - 1:
-                    raise EmbeddingError(
-                        "The embedding service is rate-limiting or unavailable; try again shortly."
-                    ) from exc
-                self.sleep(_BACKOFF[attempt])
-        raise AssertionError("unreachable")
+        try:
+            return call_with_retry(
+                lambda: self.client.models.embed_content(model=self.model, contents=batch, config=cfg),
+                self.sleep,
+            )
+        except RetriesExhausted as exc:
+            raise EmbeddingError(
+                "The embedding service is rate-limiting or unavailable; try again shortly."
+            ) from exc
+        except Exception as exc:
+            raise EmbeddingError(f"Embedding request failed: {exc}") from exc
 
     def embed(self, texts: list[str], task: Task) -> np.ndarray:
         rows: list[list[float]] = []

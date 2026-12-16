@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import json
 import re
-from collections import defaultdict, deque
+from collections import OrderedDict, deque
 
 from . import config
 from .answer import REFUSAL, Answer, Citation, answer, build_context
@@ -37,9 +37,10 @@ _JSON = re.compile(r"\{.*\}", re.DOTALL)
 
 class Agent:
     def __init__(self, retriever, llm: LLM, max_turns_memory: int = 6,
-                 min_score: float = config.MIN_SCORE):
+                 min_score: float = config.MIN_SCORE, max_sessions: int = config.MAX_SESSIONS):
         self.retriever, self.llm, self.min_score = retriever, llm, min_score
-        self._memory: dict[str, deque] = defaultdict(lambda: deque(maxlen=max_turns_memory * 2))
+        self.max_turns_memory, self.max_sessions = max_turns_memory, max_sessions
+        self._memory: OrderedDict[str, deque] = OrderedDict()
 
     def history(self, session_id: str) -> list[dict]:
         return list(self._memory.get(session_id, []))
@@ -80,7 +81,10 @@ class Agent:
         else:
             result = answer(message, self.retriever, self.llm, self.min_score,
                             history=history, search_query=query)
-        memory = self._memory[session_id]
+        memory = self._memory.pop(session_id, None) or deque(maxlen=self.max_turns_memory * 2)
+        self._memory[session_id] = memory  # most recently used goes last
+        while len(self._memory) > self.max_sessions:
+            self._memory.popitem(last=False)
         memory.append({"role": "user", "content": message})
         memory.append({"role": "assistant", "content": result.text})
         return result

@@ -65,3 +65,12 @@ def test_memory_is_per_session_and_capped(mini_retriever):
         agent.chat("a", "missing values?")
     assert len(agent.history("a")) == 4
     assert agent.history("b") == []
+
+
+def test_agent_evicts_oldest_session_beyond_cap(mini_retriever):
+    llm = FakeLLM([route("search_playbooks", "missing values"), "Median [1]."])
+    agent = Agent(mini_retriever, llm, min_score=0.0, max_sessions=2)
+    for sid in ("a", "b", "c"):
+        agent.chat(sid, "missing values?")
+    assert agent.history("a") == []
+    assert len(agent.history("c")) == 2

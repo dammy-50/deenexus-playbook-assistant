@@ -1,6 +1,12 @@
 import pytest
 
-from playbook_assistant.evaluate import faithfulness, hit_at_k, refusal_accuracy, run_eval
+from playbook_assistant.evaluate import (
+    faithfulness,
+    hit_at_k,
+    missing_gold,
+    refusal_accuracy,
+    run_eval,
+)
 from playbook_assistant.llm import FakeLLM
 
 
@@ -47,3 +53,11 @@ def test_report_breaks_down_by_tag(mini_retriever):
     assert report["by_tag"]["core"]["faithfulness"] == 1.0
     assert "p50_ms" in report["overall"] and "p95_ms" in report["overall"]
     assert len(report["items"]) == 2
+
+
+def test_missing_gold_reports_headings_not_in_index():
+    items = [{"id": "q1", "gold_headings": ["Missing values"]},
+             {"id": "q2", "gold_headings": ["Not a real heading"]},
+             {"id": "q3", "gold_headings": []}]
+    headings = ["Guide > Clean the data > Missing values"]
+    assert missing_gold(items, headings) == [("q2", "Not a real heading")]

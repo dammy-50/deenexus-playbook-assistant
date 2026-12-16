@@ -7,9 +7,12 @@ GeminiLLM is the default (free tier); ClaudeLLM is optional; FakeLLM is for test
 from __future__ import annotations
 
 import os
+import time
+from collections.abc import Callable
 from typing import Protocol
 
 from . import config
+from .retry import call_with_retry
 
 
 class LLMError(Exception):
@@ -31,8 +34,9 @@ class FakeLLM:
 
 
 class GeminiLLM:
-    def __init__(self, model: str = config.GEN_MODEL, client=None):
-        self.model, self._client = model, client
+    def __init__(self, model: str = config.GEN_MODEL, client=None,
+                 sleep: Callable[[float], None] = time.sleep):
+        self.model, self._client, self.sleep = model, client, sleep
 
     @property
     def client(self):
@@ -49,8 +53,11 @@ class GeminiLLM:
             for m in messages
         ]
         try:
-            resp = self.client.models.generate_content(
-                model=self.model, contents=contents, config={"system_instruction": system}
+            resp = call_with_retry(
+                lambda: self.client.models.generate_content(
+                    model=self.model, contents=contents, config={"system_instruction": system}
+                ),
+                self.sleep,
             )
         except Exception as exc:  # google.genai.errors.APIError and network errors
             raise LLMError(f"Gemini request failed: {exc}") from exc

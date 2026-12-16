@@ -65,11 +65,13 @@ def test_embedder_retries_on_429():
     assert sleeps == [1, 2]
 
 
-def test_embedder_gives_up_after_three_429s():
-    emb, models = _gemini(fail_codes=[429, 429, 429, 429])
+def test_embedder_gives_up_after_three_retries():
+    sleeps = []
+    emb, models = _gemini(fail_codes=[429] * 5, sleeps=sleeps)
     with pytest.raises(EmbeddingError, match="rate"):
         emb.embed(["x"], task="document")
-    assert len(models.calls) == 3
+    assert len(models.calls) == 4
+    assert sleeps == [1, 2, 4]
 
 
 def test_embedder_does_not_retry_bad_request():
@@ -83,3 +85,34 @@ def test_empty_input_returns_empty_matrix():
     emb, models = _gemini()
     assert emb.embed([], task="document").shape == (0, 8)
     assert models.calls == []
+
+
+class FakeGenModels:
+    def __init__(self, fail_codes):
+        self.fail_codes, self.calls = list(fail_codes), 0
+
+    def generate_content(self, model, contents, config):
+        self.calls += 1
+        if self.fail_codes:
+            raise ApiErr(self.fail_codes.pop(0))
+        return SimpleNamespace(text=" Use the median [1]. ")
+
+
+def test_gemini_llm_retries_on_429():
+    from playbook_assistant.llm import GeminiLLM
+
+    sleeps, models = [], FakeGenModels([429, 503, 429])
+    llm = GeminiLLM(client=SimpleNamespace(models=models), sleep=sleeps.append)
+    assert llm.generate("sys", [{"role": "user", "content": "q"}]) == "Use the median [1]."
+    assert models.calls == 4
+    assert sleeps == [1, 2, 4]
+
+
+def test_gemini_llm_gives_up_with_llm_error():
+    from playbook_assistant.llm import GeminiLLM, LLMError
+
+    models = FakeGenModels([429] * 5)
+    llm = GeminiLLM(client=SimpleNamespace(models=models), sleep=lambda s: None)
+    with pytest.raises(LLMError):
+        llm.generate("sys", [{"role": "user", "content": "q"}])
+    assert models.calls == 4

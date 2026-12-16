@@ -27,6 +27,13 @@ def _hit(headings: list[str], gold: list[str]) -> bool:
     return any(g.lower() in h.lower() for h in headings for g in gold)
 
 
+def missing_gold(items: list[dict], headings: list[str]) -> list[tuple[str, str]]:
+    """Gold headings that match no heading in the index: (item id, heading) pairs."""
+    low = [h.lower() for h in headings]
+    return [(it["id"], g) for it in items for g in it.get("gold_headings", [])
+            if not any(g.lower() in h for h in low)]
+
+
 def hit_at_k(results: list[list[str]], gold: list[list[str]], k: int) -> float:
     scored = [_hit(r[:k], g) for r, g in zip(results, gold, strict=True) if g]
     return sum(scored) / len(scored) if scored else 0.0

@@ -15,7 +15,7 @@ from pathlib import Path
 
 from playbook_assistant import config
 from playbook_assistant.embeddings import FakeEmbedder, GeminiEmbedder
-from playbook_assistant.evaluate import run_eval
+from playbook_assistant.evaluate import missing_gold, run_eval
 from playbook_assistant.llm import ClaudeLLM, FakeLLM, GeminiLLM
 from playbook_assistant.retriever import Retriever
 from playbook_assistant.vectorstore import NumpyVectorStore
@@ -31,12 +31,21 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--llm", choices=["gemini", "claude"], default="gemini")
     p.add_argument("--min-score", type=float, default=config.MIN_SCORE)
     p.add_argument("--store", choices=["numpy", "pg"], default="numpy")
+    p.add_argument("--check-gold", action="store_true",
+                   help="only check every gold heading exists in the index, then exit")
     p.add_argument("--fake", action="store_true", help="offline: fake embeddings, fake model")
     args = p.parse_args(argv)
 
     items = [json.loads(line) for line in args.questions.read_text(encoding="utf-8").splitlines()
              if line.strip()]
     store = NumpyVectorStore.load(args.index)
+    missing = missing_gold(items, [c.heading for c in store.chunks])
+    if missing:
+        print("Gold headings not found in the index:", *missing, sep="\n  ")
+        return 1
+    if args.check_gold:
+        print(f"All gold headings in {len(items)} questions exist in the index.")
+        return 0
     if args.store == "pg":
         from playbook_assistant.pgstore import PgVectorStore
 
