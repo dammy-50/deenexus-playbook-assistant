@@ -21,7 +21,7 @@ gemini = ["google-genai>=1.0"]
 claude = ["anthropic>=0.40"]
 pg = ["psycopg[binary]>=3.1", "pgvector>=0.3"]
 serve = ["uvicorn>=0.29"]
-dev = ["pytest>=8", "ruff>=0.5"]
+dev = ["pytest>=8", "ruff>=0.5", "httpx2"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
