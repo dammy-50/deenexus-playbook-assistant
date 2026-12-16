@@ -2,6 +2,7 @@
 
     python eval/run_eval.py --index index --out eval/report.json            # Gemini
     python eval/run_eval.py --index index --llm claude                      # Claude
+    python eval/run_eval.py --index index --store pg --out eval/report-pg.json  # pgvector
     python eval/run_eval.py --fake                                          # offline smoke test
 """
 
@@ -29,12 +30,17 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", type=Path, default=HERE / "report.json")
     p.add_argument("--llm", choices=["gemini", "claude"], default="gemini")
     p.add_argument("--min-score", type=float, default=config.MIN_SCORE)
+    p.add_argument("--store", choices=["numpy", "pg"], default="numpy")
     p.add_argument("--fake", action="store_true", help="offline: fake embeddings, fake model")
     args = p.parse_args(argv)
 
     items = [json.loads(line) for line in args.questions.read_text(encoding="utf-8").splitlines()
              if line.strip()]
     store = NumpyVectorStore.load(args.index)
+    if args.store == "pg":
+        from playbook_assistant.pgstore import PgVectorStore
+
+        store = PgVectorStore(dim=store.dim)
     if args.fake:
         embedder, llm, judge = FakeEmbedder(dim=store.dim), FakeLLM("Offline answer [1]."), None
     else:
