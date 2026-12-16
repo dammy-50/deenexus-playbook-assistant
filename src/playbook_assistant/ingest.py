@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import hashlib
+import re
 from pathlib import Path
 
 from bs4 import BeautifulSoup, Comment, NavigableString, Tag
 
 from . import config
-from .models import Section
+from .models import Chunk, Section
 
 HEADINGS = ("h1", "h2", "h3")
 NOISE = ("style", "script", "nav", "footer", "noscript", "svg")
@@ -91,3 +93,53 @@ def load_sources(paths: list[Path]) -> list[Section]:
         else:
             raise ValueError(f"Unsupported source type: {p.name}")
     return sections
+
+
+_SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
+
+
+def _pieces(text: str, max_chars: int) -> list[str]:
+    """Split text into paragraphs, then sentences, then hard slices, each <= max_chars."""
+    out: list[str] = []
+    for para in (p.strip() for p in text.split("\n\n")):
+        if not para:
+            continue
+        if len(para) <= max_chars:
+            out.append(para)
+            continue
+        for sent in _SENTENCE_END.split(para):
+            while len(sent) > max_chars:
+                out.append(sent[:max_chars])
+                sent = sent[max_chars:]
+            if sent:
+                out.append(sent)
+    return out
+
+
+def chunk_sections(
+    sections: list[Section],
+    max_chars: int = config.CHUNK_MAX_CHARS,
+    overlap: int = config.CHUNK_OVERLAP,
+) -> list[Chunk]:
+    """Pack each section's pieces into bodies of <= max_chars; each new body starts with the
+    last `overlap` characters of the previous one. Text = heading path + newline + body."""
+    chunks: list[Chunk] = []
+    for sec in sections:
+        bodies: list[str] = []
+        current = ""
+        for piece in _pieces(sec.text, max_chars - overlap - 2):
+            candidate = f"{current}\n\n{piece}" if current else piece
+            if len(candidate) <= max_chars:
+                current = candidate
+                continue
+            bodies.append(current)
+            current = f"{current[-overlap:]}\n\n{piece}" if overlap else piece
+        if current:
+            bodies.append(current)
+
+        prefix = " > ".join(sec.heading_path)
+        for i, body in enumerate(bodies):
+            key = f"{sec.source}|{'/'.join(sec.heading_path)}|{i}"
+            cid = hashlib.sha1(key.encode("utf-8")).hexdigest()[:12]
+            chunks.append(Chunk(cid, sec.source, sec.heading_path, f"{prefix}\n{body}"))
+    return chunks
