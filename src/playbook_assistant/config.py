@@ -1,0 +1,25 @@
+"""Every tunable value lives here: model names, chunk sizes, thresholds."""
+
+from pathlib import Path
+
+EMBED_MODEL = "gemini-embedding-001"
+GEN_MODEL = "gemini-2.5-flash"
+CLAUDE_MODEL = "claude-sonnet-5-5"
+
+CHUNK_MAX_CHARS = 1200
+CHUNK_OVERLAP = 150
+MIN_SECTION_CHARS = 40
+
+TOP_K = 5
+DEDUPE_THRESHOLD = 0.95
+MIN_SCORE = 0.55
+MAX_QUESTION_CHARS = 2000
+
+_DESKTOP = Path.home() / "Desktop"
+DEFAULT_SOURCES = [
+    _DESKTOP / "LMS/course-resources/machine-learning/source/ml_playbook.html",
+    _DESKTOP / "LMS/course-resources/data-analytics/playbook/playbook_python.html",
+    _DESKTOP / "LMS/course-resources/data-analytics/playbook/playbook_excel.html",
+    _DESKTOP / "LMS/course-resources/data-analytics/playbook/workflow.html",
+    _DESKTOP / "DeeNexus Playbooks/3 AI for Everyday Work/DeeNexus-AI-for-Everyday-Work-Guide.pdf",
+]

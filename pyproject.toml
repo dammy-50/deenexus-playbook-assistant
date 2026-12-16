@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "playbook-assistant"
+version = "0.1.0"
+description = "Retrieval-augmented assistant over the DeeNexus playbooks"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=1.26",
+  "beautifulsoup4>=4.12",
+  "pypdf>=4.0",
+  "fastapi>=0.110",
+  "pydantic>=2.6",
+  "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+gemini = ["google-genai>=1.0"]
+claude = ["anthropic>=0.40"]
+pg = ["psycopg[binary]>=3.1", "pgvector>=0.3"]
+serve = ["uvicorn>=0.29"]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
