@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.superpowers/
+index/
+.pytest_cache/
+*.egg-info/
+eval/report.json
