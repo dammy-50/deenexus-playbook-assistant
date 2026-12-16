@@ -62,16 +62,17 @@ def test_embedder_retries_on_429():
     emb, models = _gemini(fail_codes=[429, 429], sleeps=sleeps)
     assert emb.embed(["x"], task="document").shape == (1, 8)
     assert len(models.calls) == 3
-    assert sleeps == [1, 2]
+    assert sleeps == [5, 20]
 
 
 def test_embedder_gives_up_after_three_retries():
     sleeps = []
     emb, models = _gemini(fail_codes=[429] * 5, sleeps=sleeps)
-    with pytest.raises(EmbeddingError, match="rate"):
+    with pytest.raises(EmbeddingError, match="rate") as info:
         emb.embed(["x"], task="document")
+    assert "429" in str(info.value)
     assert len(models.calls) == 4
-    assert sleeps == [1, 2, 4]
+    assert sleeps == [5, 20, 60]
 
 
 def test_embedder_does_not_retry_bad_request():
@@ -105,7 +106,7 @@ def test_gemini_llm_retries_on_429():
     llm = GeminiLLM(client=SimpleNamespace(models=models), sleep=sleeps.append)
     assert llm.generate("sys", [{"role": "user", "content": "q"}]) == "Use the median [1]."
     assert models.calls == 4
-    assert sleeps == [1, 2, 4]
+    assert sleeps == [5, 20, 60]
 
 
 def test_gemini_llm_gives_up_with_llm_error():
