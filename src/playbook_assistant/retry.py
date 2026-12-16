@@ -1,6 +1,7 @@
 """Retry a provider call on rate limits and transient server errors.
 
-One first attempt plus up to three retries, waiting 1 s, 2 s, then 4 s.
+One first attempt plus up to three retries, waiting 5 s, 20 s, then 60 s, so a
+free-tier per-minute quota has reset before the final attempt.
 """
 
 from __future__ import annotations
@@ -11,7 +12,7 @@ from typing import TypeVar
 T = TypeVar("T")
 
 RETRYABLE = {429, 500, 503}
-BACKOFF = (1, 2, 4)
+BACKOFF = (5, 20, 60)  # the last wait outlasts a per-minute quota window
 
 
 class RetriesExhausted(Exception):

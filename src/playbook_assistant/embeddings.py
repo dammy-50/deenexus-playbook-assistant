@@ -53,7 +53,7 @@ class GeminiEmbedder:
         self,
         model: str = config.EMBED_MODEL,
         dim: int = config.EMBED_DIM,
-        batch_size: int = 64,
+        batch_size: int = 32,
         client=None,
         sleep: Callable[[float], None] = time.sleep,
     ):
@@ -77,7 +77,8 @@ class GeminiEmbedder:
             )
         except RetriesExhausted as exc:
             raise EmbeddingError(
-                "The embedding service is rate-limiting or unavailable; try again shortly."
+                "The embedding service is rate-limiting or unavailable; try again shortly. "
+                f"Provider said: {str(exc.__cause__ or exc)[:300]}"
             ) from exc
         except Exception as exc:
             raise EmbeddingError(f"Embedding request failed: {exc}") from exc
