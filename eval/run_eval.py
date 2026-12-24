@@ -71,6 +71,8 @@ def main(argv: list[str] | None = None) -> int:
         print("Progress is saved. Run the same command again later (a free-tier daily quota "
               "resets at midnight Pacific time) and it continues where it stopped.")
         return 2
+    report["models"] = {"answers": getattr(llm, "model", type(llm).__name__),
+                        "judge": getattr(judge, "model", None)}
     args.out.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
 
     cols = ["n", "hit@1", "hit@5", "faithfulness", "refusal_accuracy", "p50_ms", "p95_ms"]

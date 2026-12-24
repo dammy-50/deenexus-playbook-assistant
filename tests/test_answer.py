@@ -44,3 +44,10 @@ def test_model_saying_not_found_is_marked_refused(mini_retriever):
     result = answer("how do I handle missing values", mini_retriever, llm, min_score=0.0)
     assert result.refused
     assert result.citations == []
+
+
+def test_grouped_citations_are_counted_and_invalid_numbers_dropped(mini_retriever):
+    llm = FakeLLM("Use the median [1, 2]. Check the error [1, 7]. Not here [8, 9].")
+    result = answer("how do I handle missing values", mini_retriever, llm, min_score=0.0)
+    assert result.text == "Use the median [1, 2]. Check the error [1]. Not here."
+    assert len(result.citations) == 2

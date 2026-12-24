@@ -66,7 +66,7 @@ class GeminiLLM:
 
 
 def gemini_judge() -> GeminiLLM:
-    """The evaluation judge: a separate, lighter model so it draws on its own quota."""
+    """The evaluation judge: a separate, stronger model than the one that answers."""
     return GeminiLLM(model=os.environ.get("GEMINI_JUDGE_MODEL") or config.JUDGE_MODEL)
 
 

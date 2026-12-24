@@ -120,9 +120,9 @@ def test_gemini_llm_gives_up_with_llm_error():
     assert models.calls == 4
 
 
-def test_gemini_llm_model_defaults_to_current_alias(monkeypatch):
+def test_gemini_llm_defaults_to_the_fast_pinned_model(monkeypatch):
     monkeypatch.delenv("GEMINI_MODEL", raising=False)
-    assert GeminiLLM(client=object()).model == "gemini-flash-latest"
+    assert GeminiLLM(client=object()).model == "gemini-3.5-flash-lite"
 
 
 def test_gemini_llm_model_can_be_overridden_by_env(monkeypatch):
@@ -130,9 +130,9 @@ def test_gemini_llm_model_can_be_overridden_by_env(monkeypatch):
     assert GeminiLLM(client=object()).model == "gemini-flash-lite-latest"
 
 
-def test_judge_uses_its_own_lighter_model_by_default(monkeypatch):
+def test_judge_uses_its_own_stronger_model_by_default(monkeypatch):
     from playbook_assistant.llm import gemini_judge
 
     monkeypatch.delenv("GEMINI_JUDGE_MODEL", raising=False)
-    monkeypatch.setenv("GEMINI_MODEL", "gemini-flash-latest")
-    assert gemini_judge().model == "gemini-flash-lite-latest"
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    assert gemini_judge().model == "gemini-3.6-flash"

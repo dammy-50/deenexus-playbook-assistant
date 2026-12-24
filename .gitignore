@@ -7,3 +7,4 @@ index/
 .pytest_cache/
 *.egg-info/
 eval/report.json
+eval/*.progress.jsonl

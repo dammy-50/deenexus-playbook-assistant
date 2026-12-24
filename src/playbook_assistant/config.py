@@ -4,12 +4,12 @@ from pathlib import Path
 
 EMBED_MODEL = "gemini-embedding-001"
 EMBED_DIM = 768
-# Google's alias for its current Flash model; pinned names get retired for new users.
-# Override with the GEMINI_MODEL environment variable (or Colab secret).
-GEN_MODEL = "gemini-flash-latest"
-# The evaluation judge runs on a lighter model, which has its own free-tier quota.
-# Override with GEMINI_JUDGE_MODEL.
-JUDGE_MODEL = "gemini-flash-lite-latest"
+# Exact model names, so evaluation scores stay tied to a known model. The "-latest"
+# aliases exist only on the beta API, which google-genai 3.x no longer uses by default.
+# Override with GEMINI_MODEL if a name is retired.
+GEN_MODEL = "gemini-3.5-flash-lite"
+# The judge is a stronger, slower model than the one it grades. Override: GEMINI_JUDGE_MODEL.
+JUDGE_MODEL = "gemini-3.6-flash"
 CLAUDE_MODEL = "claude-opus-5-5"
 
 CHUNK_MAX_CHARS = 1200

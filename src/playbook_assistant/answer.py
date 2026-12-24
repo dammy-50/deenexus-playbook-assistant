@@ -18,7 +18,7 @@ Answer only from the numbered playbook passages you are given. After each claim,
 passage it came from as [n]. Keep answers short, practical and in British English. If the \
 passages do not contain the answer, reply with exactly: {REFUSAL}"""
 
-_CITE = re.compile(r"\[(\d+)\]")
+_CITE = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\]")  # [1] or [1, 2]
 
 
 @dataclass
@@ -51,10 +51,11 @@ def answer(question: str, retriever: Retriever, llm: LLM, min_score: float = con
         return Answer(REFUSAL, [], refused=True)
 
     def keep(m: re.Match) -> str:
-        return m.group(0) if 1 <= int(m.group(1)) <= len(hits) else ""
+        valid = [n for n in re.findall(r"\d+", m.group(1)) if 1 <= int(n) <= len(hits)]
+        return f"[{', '.join(valid)}]" if valid else ""
 
     text = re.sub(r"\s+([.,;:])", r"\1", _CITE.sub(keep, reply)).strip()
-    used = sorted({int(n) for n in _CITE.findall(text)})
+    used = sorted({int(n) for group in _CITE.findall(text) for n in re.findall(r"\d+", group)})
     citations = [
         Citation(hits[n - 1].chunk.source, hits[n - 1].chunk.heading, hits[n - 1].chunk.id)
         for n in used

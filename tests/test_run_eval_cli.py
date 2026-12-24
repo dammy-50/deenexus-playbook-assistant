@@ -28,6 +28,8 @@ def test_run_eval_cli_keeps_a_checkpoint_and_reuses_it(tmp_path, capsys):
     assert run(args) == 0
     ckpt = tmp_path / "report.progress.jsonl"
     assert len(ckpt.read_text(encoding="utf-8").splitlines()) == 3
+    report = json.loads((tmp_path / "report.json").read_text(encoding="utf-8"))
+    assert report["models"] == {"answers": "FakeLLM", "judge": None}
     assert "[3/3] q2" in capsys.readouterr().out
     assert run(args) == 0  # second run reuses all three saved rows
     assert len(ckpt.read_text(encoding="utf-8").splitlines()) == 3
