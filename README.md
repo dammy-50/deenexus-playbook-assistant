@@ -1,25 +1,68 @@
 # DeeNexus Playbook Assistant
 
-A study assistant for DeeNexus Academy learners. Learners ask about data analytics, machine learning or everyday AI, and it answers from the DeeNexus course playbooks, citing the section behind each claim. When the playbooks don't cover a question, it says so.
+**A study helper that answers students' questions from their own course books, and shows which part of the book each answer came from.**
 
-| Retrieval hit@5 | Faithfulness | Off-topic refusals | Median latency |
-|---|---|---|---|
-| _pending Colab run_ | _pending_ | _pending_ | _pending_ |
+DeeNexus Academy teaches data analytics, machine learning and everyday AI. Its students get course books called playbooks. With this assistant, a student types a question and gets a short answer in seconds, without searching through pages. If the books don't cover the question, it says so.
 
-Built by Abdulazeez Sodiq Adedamola (DeeNexus). Python, Gemini, FastAPI, pgvector, Docker, GitHub Actions.
+## An example
 
-## The problem
+A student asks: *"abeg how I go clean my data before I start?"* (Pidgin for "please, how do I clean my data before I start?")
 
-DeeNexus learners work through four playbooks: Machine Learning, two editions of the AI-Assisted Analyst's Playbook (Python and Excel), and AI for Everyday Work. Between live sessions they get stuck on questions the playbooks already answer ("which metric should I use?", "how do I clean this column?"), and finding the right page takes time. Many of them write in Pidgin or casual English, which keyword search handles badly.
+The assistant finds the "Clean the data" section and answers, in part:
 
-I wanted an assistant that:
+> 1. Find the problems first, then fix one thing at a time [1, 2].
+> 2. Ask questions rather than guessing—for example, if a quantity or value is blank, find the real number instead of making one up [1, 2].
 
-- answers only from DeeNexus material, so learners hear the method the course teaches;
-- shows where each answer came from, so a learner can open the playbook and read more;
-- refuses off-topic questions rather than inventing an answer;
-- comes with an evaluation set, so I can tell whether a change helped.
+The numbers in brackets point to the parts of the book it used, so the student can open them and check.
 
-## How it works
+Ask it *"Who won the 2018 FIFA World Cup?"* and it replies: "I couldn't find that in the DeeNexus playbooks."
+
+## Why not just use ChatGPT?
+
+General chatbots answer from everything they have ever read. That can confuse a beginner, because the answer may use a different method from the one taught in class, and it can also be made up. This assistant is told to use only the DeeNexus books and to show its source.
+
+## How it works, step by step
+
+It works like an open-book exam:
+
+1. **Cut the books into short passages,** each labelled with its chapter heading.
+2. **Turn each passage into a list of numbers that stands for its meaning.** Passages about similar things get similar numbers.
+3. **Do the same to the student's question,** then find the five passages closest to it in meaning. The words don't have to match.
+4. **Give those passages to an AI model** (Google's Gemini) and ask it to answer from them alone, with a number beside each claim.
+5. **If nothing in the books is close enough,** say so.
+
+Engineers call this *retrieval-augmented generation*, or RAG: look it up first, then write the answer.
+
+## Does it work?
+
+I wrote 50 test questions: 40 ordinary ones, 5 in Pidgin or casual English, and 5 that have nothing to do with the course.
+
+| What I checked | Result |
+|---|---|
+| Was the right part of the book among the five passages it found? | 43 of 45 questions |
+| Was the right part the very first passage? | 39 of 45 |
+| Did it refuse the questions that aren't in the books? | 5 of 5 |
+| Was everything it said backed up by the book? | Yes in all 15 answers checked so far. 30 are still to be checked. |
+| How long did a typical answer take? | 1.8 seconds |
+
+### Where it went wrong
+
+Both misses came from the five Pidgin and casual questions. One was *"wetin be the rules wey I no suppose break for ML?"* ("what are the rules I must not break in machine learning?"). The book has a section called "Three rules you never break", but the assistant missed it and gave weak advice about following the steps in order. With 2 of 5 missed, students who write this way get a worse service, and that is what I plan to work on next.
+
+### What it cannot do
+
+- It knows only the DeeNexus playbooks.
+- 50 questions is a small test. One question moves a score by about 2 points.
+- Another AI model checks whether answers are backed up by the book, and it can make mistakes, so I check some of its marks by hand.
+- It forgets a conversation when the server restarts.
+
+---
+
+# For developers
+
+Built by Abdulazeez Sodiq Adedamola (DeeNexus) with Python, Gemini, FastAPI, pgvector, Docker and GitHub Actions.
+
+## Technical design
 
 ```mermaid
 flowchart LR
@@ -51,28 +94,19 @@ flowchart LR
 | Refuse below a score threshold before the answering call | Always answer | Off-topic questions cost only the cheap routing call, and the model never sees weak context that it might stretch into an answer. |
 | Gemini by default, with Claude as an option | A single provider | The Gemini free tier keeps running costs near zero. The model wrapper is one small interface, so switching provider is an environment variable. |
 
-## Results
+## Measured results
 
-I wrote 50 evaluation questions from the playbook headings: 40 core questions, 5 informal or Pidgin ones (for example "abeg how I go clean my data before I start?") and 5 off-topic ones. `python eval/run_eval.py --check-gold` confirms that every gold heading exists in the real index, and every evaluation run checks this first.
+`python eval/run_eval.py --check-gold` confirms that every gold heading exists in the real index, and every evaluation run checks this first.
 
 | Setup | hit@1 | hit@5 | Faithfulness | Refusal accuracy |
 |---|---|---|---|---|
 | Lexical baseline (hashed bag of words, offline) | 0.16 | 0.42 | n/a | n/a |
-| Gemini embeddings + NumPy store | _pending_ | _pending_ | _pending_ | _pending_ |
-| Gemini embeddings + pgvector | _pending_ | _pending_ | _pending_ | _pending_ |
+| Gemini embeddings + NumPy store | 0.87 | 0.96 | 1.00 on the 15 answers graded so far | 1.00 |
+| Gemini embeddings + pgvector | not run yet | not run yet | not run yet | not run yet |
 
-Faithfulness is the share of claims in an answer that the cited passages support, scored by a separate model call that acts as judge.
+Faithfulness is the share of claims in an answer that the cited passages support, scored by a separate model call that acts as judge. The Gemini free tier allows 20 judge calls a day, so grading runs over several days.
 
-### A failure case
-
-_To be filled after the Colab run: one question the assistant got wrong, why it went wrong, and what changed as a result._
-
-### Limitations
-
-- 50 questions is a small set: each question moves a score by 2 percentage points.
-- The faithfulness judge is itself a language model and makes mistakes, so I spot-check its scores by hand.
-- The AI for Everyday Work guide exists only as a PDF, so its chunks are whole pages rather than sections.
-- Conversation memory lives in the server's memory (capped at 1,000 sessions) and is lost on restart. Session IDs must be random, such as a UUID, and each client address gets 20 questions a minute.
+The AI for Everyday Work guide exists only as a PDF, so its chunks are whole pages rather than sections. Conversation memory is capped at 1,000 sessions. Session IDs must be random, such as a UUID, and each client address gets 20 questions a minute.
 
 ## Run it
 
