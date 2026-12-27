@@ -4,6 +4,15 @@
 
 DeeNexus Academy teaches data analytics, machine learning and everyday AI. Its students get course books called playbooks. With this assistant, a student types a question and gets a short answer in seconds, without searching through pages. If the books don't cover the question, it says so.
 
+**See the results:** the test scores, a chart and real answers are saved in the second notebook, so you can read them without running anything.
+
+| Notebook | Open |
+|---|---|
+| 1. Turn the books into a searchable index | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/dammy-50/deenexus-playbook-assistant/blob/main/notebooks/01_build_index.ipynb) |
+| 2. Test it with 50 questions | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/dammy-50/deenexus-playbook-assistant/blob/main/notebooks/02_evaluate.ipynb) |
+
+Running them yourself needs a free Gemini key and the DeeNexus playbook files, which are not in this repository.
+
 ## An example
 
 A student asks: *"abeg how I go clean my data before I start?"* (Pidgin for "please, how do I clean my data before I start?")
