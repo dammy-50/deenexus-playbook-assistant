@@ -1,80 +1,406 @@
 [
   {
-    "label": "An ordinary question",
-    "question": "Why is accuracy misleading for fraud detection?",
-    "answer": "Accuracy is misleading because a lazy model can achieve high accuracy while completely failing to catch any fraud [1]. For example, if a bank processes 10,000 transactions and 50 are fraud, a model that always says \"not fraud\" gets 99.5% accuracy, but has 0% recall, meaning 50 customers are robbed and nobody is alerted [1].",
-    "refused": false,
-    "citations": [
+    "title": "Machine learning",
+    "items": [
       {
-        "n": 1,
-        "source": "ml_playbook.html",
-        "heading": "Choose how you score, before you train > The accuracy trap, Naija edition"
+        "id": "core-09",
+        "question": "Why is accuracy misleading for fraud detection?",
+        "note": "",
+        "meaning": "",
+        "answer": "Accuracy is misleading because a lazy model can achieve high accuracy while completely failing to catch any fraud [1]. For example, if a bank processes 10,000 transactions and 50 are fraud, a model that always says \"not fraud\" gets 99.5% accuracy, but has 0% recall, meaning 50 customers are robbed and nobody is alerted [1].",
+        "refused": false,
+        "found": true,
+        "backed": 1.0,
+        "citations": [
+          {
+            "numbers": [
+              1
+            ],
+            "books": [
+              "ml_playbook.html"
+            ],
+            "heading": "Choose how you score, before you train > The accuracy trap, Naija edition"
+          }
+        ]
+      },
+      {
+        "id": "core-04",
+        "question": "Why should I never look at the test set while building a model?",
+        "note": "",
+        "meaning": "",
+        "answer": "You should never look at the test set because once the model has seen it, the score is a lie [3]. You must use it only once, at the very end [3].",
+        "refused": false,
+        "found": true,
+        "backed": 1.0,
+        "citations": [
+          {
+            "numbers": [
+              3
+            ],
+            "books": [
+              "ml_playbook.html"
+            ],
+            "heading": "Every project rides the same route > Three rules you never break"
+          }
+        ]
+      },
+      {
+        "id": "core-05",
+        "question": "How do I know whether my problem is supervised, unsupervised or reinforcement learning?",
+        "note": "",
+        "meaning": "",
+        "answer": "To find out which kind of machine learning your problem is, answer these questions [2]:\n\n* **Supervised:** Does your data already hold the right answer for every row? If you can point to an answer column in the spreadsheet, it is supervised [2, 4]. (If that answer is a number, it is **regression**; if it is a category or label, it is **classification** [2, 4]).\n* **Unsupervised:** Do you have no answer column, but want to sort things into groups and find patterns [1, 2]? \n* **Reinforcement:** Is there no dataset at all, and something will learn by taking actions and getting rewards in a simulation or game [1, 2]?",
+        "refused": false,
+        "found": true,
+        "backed": 1.0,
+        "citations": [
+          {
+            "numbers": [
+              1
+            ],
+            "books": [
+              "ml_playbook.html"
+            ],
+            "heading": "Which kind of machine learning? > Same route, a few different stops > Still confused?"
+          },
+          {
+            "numbers": [
+              2
+            ],
+            "books": [
+              "ml_playbook.html"
+            ],
+            "heading": "Which kind of machine learning?"
+          },
+          {
+            "numbers": [
+              4
+            ],
+            "books": [
+              "ml_playbook.html"
+            ],
+            "heading": "Which kind of machine learning? > Same route, a few different stops > Quick test"
+          }
+        ]
+      },
+      {
+        "id": "core-21",
+        "question": "How can a traffic light learn to reduce waiting time?",
+        "note": "",
+        "meaning": "",
+        "answer": "A traffic light can learn to reduce waiting time using reinforcement learning in a simulation [2, 3]. \n\nThe light controller (the agent) observes the state of the simulated junction—such as the number of cars waiting on each road, which road is green, and for how long—every 5 seconds, and decides whether to keep the light or switch [3]. \n\nTo train it:\n* **Set a baseline:** Run the current fixed timing and a random policy to know the starting performance [5].\n* **Train with trial and error:** Use Q-learning or a Deep Q-Network, starting with random exploration and then exploiting what works to maximise a reward based on having fewer cars waiting [3, 5].\n* **Evaluate and test:** Evaluate the learning curve across multiple random seeds, stress-test it on unseen scenarios (like heavy rain or a broken-down truck), and pilot it safely with a manual override and fallback [4].",
+        "refused": false,
+        "found": true,
+        "backed": 1.0,
+        "citations": [
+          {
+            "numbers": [
+              2
+            ],
+            "books": [
+              "ml_playbook.html"
+            ],
+            "heading": "Can the traffic light learn?"
+          },
+          {
+            "numbers": [
+              3,
+              4,
+              5
+            ],
+            "books": [
+              "ml_playbook.html"
+            ],
+            "heading": "Can the traffic light learn? > What the agent works with: a simulated junction, not a spreadsheet"
+          }
+        ]
+      },
+      {
+        "id": "core-19",
+        "question": "How can the Kano fabric store group its customers?",
+        "note": "",
+        "meaning": "",
+        "answer": "To group its customers, the store can use unsupervised clustering since there is no answer column [3]. \n\nYou can follow these practical steps:\n* **Clean and scale:** Remove test accounts (such as staff test rows), reduce skew, and scale every column [3].\n* **Test options:** Run K-Means for $k = 2$ to $8$, and also try hierarchical clustering and DBSCAN [5].\n* **Score the options:** Plot the elbow curve and compute the silhouette score to find the best number of groups (for example, choosing four groups where the elbow bends at 4).\n* **Check stability:** Rerun the model with different random seeds and on a random 80% sample to ensure the groups do not change by chance.\n* **Profile and name:** Average each column per group and give each group a clear, human name that marketing can actually use (such as Owambe Big Spenders, Detty December Shoppers, Steady Regulars, and Sleeping Customers) [2].",
+        "refused": false,
+        "found": true,
+        "backed": 1.0,
+        "citations": [
+          {
+            "numbers": [
+              2,
+              3,
+              5
+            ],
+            "books": [
+              "ml_playbook.html"
+            ],
+            "heading": "Who are our customers? > Data at a glance: 12,000 customers, no answer column"
+          }
+        ]
+      },
+      {
+        "id": "core-29",
+        "question": "Give me some Nigerian project ideas to practise machine learning.",
+        "note": "",
+        "meaning": "",
+        "answer": "Here are some Nigerian project ideas to practise machine learning from the playbooks:\n\n* **Regression:** Predict a household's monthly electricity bill from tariff band, appliances and hours of supply, or forecast next month's price of a bag of rice from past prices and the exchange rate [1].\n* **Classification:** Label forwarded WhatsApp messages as likely true or likely false (fake news), or flag students likely to fail WAEC maths early so teachers can help in time [1].\n* **Unsupervised:** Group POS agent networks by transaction patterns and spot the unusual ones [1].\n* **Reinforcement:** Build a simulated home that learns when to switch between a generator and solar power to save fuel money [1].",
+        "refused": false,
+        "found": true,
+        "backed": 1.0,
+        "citations": [
+          {
+            "numbers": [
+              1
+            ],
+            "books": [
+              "ml_playbook.html"
+            ],
+            "heading": "Did you ride every stop? > Naija project ideas to practise on"
+          }
+        ]
       }
     ]
   },
   {
-    "label": "A longer, practical question",
-    "question": "How can the Kano fabric store group its customers?",
-    "answer": "To group its customers, the store can use unsupervised clustering since there is no answer column [3]. \n\nYou can follow these practical steps:\n* **Clean and scale:** Remove test accounts (such as staff test rows), reduce skew, and scale every column [3].\n* **Test options:** Run K-Means for $k = 2$ to $8$, and also try hierarchical clustering and DBSCAN [5].\n* **Score the options:** Plot the elbow curve and compute the silhouette score to find the best number of groups (for example, choosing four groups where the elbow bends at 4).\n* **Check stability:** Rerun the model with different random seeds and on a random 80% sample to ensure the groups do not change by chance.\n* **Profile and name:** Average each column per group and give each group a clear, human name that marketing can actually use (such as Owambe Big Spenders, Detty December Shoppers, Steady Regulars, and Sleeping Customers) [2].",
-    "refused": false,
-    "citations": [
+    "title": "Working with data",
+    "items": [
       {
-        "n": 2,
-        "source": "ml_playbook.html",
-        "heading": "Who are our customers? > Data at a glance: 12,000 customers, no answer column"
+        "id": "core-32",
+        "question": "What should I look for when I first open a dataset?",
+        "note": "",
+        "meaning": "",
+        "answer": "When you first open a dataset, you should check:\n* What each column is by reading every heading [1, 2].\n* How many rows there are and write the number down [1, 2].\n* Anything odd such as blanks, spelling mistakes, or strange numbers [1, 2].",
+        "refused": false,
+        "found": true,
+        "backed": 1.0,
+        "citations": [
+          {
+            "numbers": [
+              1,
+              2
+            ],
+            "books": [
+              "playbook_excel.html",
+              "playbook_python.html"
+            ],
+            "heading": "The AI-Assisted Analyst’s Playbook > Look at your data"
+          }
+        ]
       },
       {
-        "n": 3,
-        "source": "ml_playbook.html",
-        "heading": "Who are our customers? > Data at a glance: 12,000 customers, no answer column"
+        "id": "core-36",
+        "question": "How do I check an answer before I explain it?",
+        "note": "",
+        "meaning": "",
+        "answer": "To check an answer before you explain it, you should:\n\n* Do one by hand [1, 2].\n* Ensure totals match [1, 2].\n* Check if the number is possible [1, 2].\n* Make sure you can explain how it was worked out [1, 2].\n* Compare key figures with the source file [5].",
+        "refused": false,
+        "found": true,
+        "backed": 1.0,
+        "citations": [
+          {
+            "numbers": [
+              1,
+              2
+            ],
+            "books": [
+              "playbook_excel.html",
+              "playbook_python.html"
+            ],
+            "heading": "The AI-Assisted Analyst’s Playbook > Analyse, then explain"
+          },
+          {
+            "numbers": [
+              5
+            ],
+            "books": [
+              "DeeNexus-AI-for-Everyday-Work-Guide.pdf"
+            ],
+            "heading": "DeeNexus-AI-for-Everyday-Work-Guide > Page 9"
+          }
+        ]
       },
       {
-        "n": 5,
-        "source": "ml_playbook.html",
-        "heading": "Who are our customers? > Data at a glance: 12,000 customers, no answer column"
+        "id": "core-37",
+        "question": "How do I check Python code that AI wrote for me?",
+        "note": "",
+        "meaning": "",
+        "answer": "To check Python code that AI wrote, run one cell at a time and read what it prints [1]. If a line makes no sense, ask the AI to explain it to you like you are new [1]. You should also read the code like a sentence [1].",
+        "refused": false,
+        "found": true,
+        "backed": 1.0,
+        "citations": [
+          {
+            "numbers": [
+              1
+            ],
+            "books": [
+              "playbook_python.html"
+            ],
+            "heading": "The AI-Assisted Analyst’s Playbook > Read what AI wrote in Python"
+          }
+        ]
+      },
+      {
+        "id": "core-38",
+        "question": "What parts should my data analysis report have?",
+        "note": "",
+        "meaning": "",
+        "answer": "Your data analysis report should have six short parts in this order [1]:\n\n1. **Task**: What you were asked [1].\n2. **The data**: Where it came from, and how many rows [1].\n3. **What I did**: How you cleaned and analysed it [1].\n4. **What I found**: The numbers, with a chart (and a title under every chart) [1].\n5. **Limits**: What you are not sure about [1].\n6. **Next step**: What you advise [1].\n\nKeep the report tidy in Word using one font (Calibri, Arial or Times New Roman) at size 11 or 12, with bold headings [1].",
+        "refused": false,
+        "found": true,
+        "backed": 1.0,
+        "citations": [
+          {
+            "numbers": [
+              1
+            ],
+            "books": [
+              "playbook_excel.html",
+              "playbook_python.html"
+            ],
+            "heading": "The AI-Assisted Analyst’s Playbook > Write the report"
+          }
+        ]
       }
     ]
   },
   {
-    "label": "A question in Nigerian Pidgin",
-    "question": "abeg how I go clean my data before I start?",
-    "answer": "To clean your data before you start:\n\n1. **Find the problems first, then fix one thing at a time [1, 2].**\n2. **Ask, do not guess:** if a quantity or value is blank, find the real number rather than making one up [1, 2].\n3. **Handle duplicates:** keep one copy and remove repeated rows [1, 2].\n4. **Standardise text:** fix spaces and capital spellings (for example, turning `rice`, `Rice`, and `RICE` into a single spelling) [1, 2].\n\nIn Python, you can use `.str.strip().str.title()` for text, `df.drop_duplicates()` to remove repeats, and `df.isna().sum()` to count blanks [1]. In Excel, you can use Power Query where each fix is recorded as an Applied Step [2].",
-    "refused": false,
-    "citations": [
+    "title": "Asked in Nigerian Pidgin",
+    "items": [
       {
-        "n": 1,
-        "source": "playbook_python.html",
-        "heading": "The AI-Assisted Analyst’s Playbook > Clean the data"
+        "id": "informal-1",
+        "question": "abeg how I go clean my data before I start?",
+        "note": "",
+        "meaning": "Please, how do I clean my data before I start?",
+        "answer": "To clean your data before you start:\n\n1. **Find the problems first, then fix one thing at a time [1, 2].**\n2. **Ask, do not guess:** if a quantity or value is blank, find the real number rather than making one up [1, 2].\n3. **Handle duplicates:** keep one copy and remove repeated rows [1, 2].\n4. **Standardise text:** fix spaces and capital spellings (for example, turning `rice`, `Rice`, and `RICE` into a single spelling) [1, 2].\n\nIn Python, you can use `.str.strip().str.title()` for text, `df.drop_duplicates()` to remove repeats, and `df.isna().sum()` to count blanks [1]. In Excel, you can use Power Query where each fix is recorded as an Applied Step [2].",
+        "refused": false,
+        "found": true,
+        "backed": 1.0,
+        "citations": [
+          {
+            "numbers": [
+              1
+            ],
+            "books": [
+              "playbook_python.html"
+            ],
+            "heading": "The AI-Assisted Analyst’s Playbook > Clean the data"
+          },
+          {
+            "numbers": [
+              2
+            ],
+            "books": [
+              "playbook_excel.html"
+            ],
+            "heading": "The AI-Assisted Analyst’s Playbook > Clean the data"
+          }
+        ]
       },
       {
-        "n": 2,
-        "source": "playbook_excel.html",
-        "heading": "The AI-Assisted Analyst’s Playbook > Clean the data"
+        "id": "informal-3",
+        "question": "my boss wan make I present the analysis, how I go do am well?",
+        "note": "",
+        "meaning": "My boss wants me to present the analysis. How do I do it well?",
+        "answer": "To present your analysis well, practise explaining rather than reading your slides [1]. \n\nFollow these steps:\n- **Before:** Write notes in your own words, practise out loud with a timer, and think of three questions they might ask [1].\n- **During:** Start with the answer, spend about one minute per slide, and point at the chart while saying what to look at [1]. Open in three sentences: state what the task was, give the short answer, and explain how you know [1].\n- **After:** Note what you couldn't answer, ask one person for feedback, and score yourself [1]. \n\nIf you do not know an answer, say so, state what you would check, and never make up a number [1].",
+        "refused": false,
+        "found": true,
+        "backed": 1.0,
+        "citations": [
+          {
+            "numbers": [
+              1
+            ],
+            "books": [
+              "playbook_excel.html",
+              "playbook_python.html"
+            ],
+            "heading": "The AI-Assisted Analyst’s Playbook > Present it well"
+          }
+        ]
       }
     ]
   },
   {
-    "label": "A question the books don't cover",
-    "question": "Who won the 2018 FIFA World Cup?",
-    "answer": "I couldn't find that in the DeeNexus playbooks.",
-    "refused": true,
-    "citations": []
-  },
-  {
-    "label": "The weakest answer in my 50-question test",
-    "question": "wetin be the rules wey I no suppose break for ML?",
-    "answer": "Board the bus, follow the stops, and do not jump any [1]. Every project rides the same nine stops in order [5].",
-    "refused": false,
-    "citations": [
+    "title": "Not in the books",
+    "items": [
       {
-        "n": 1,
-        "source": "ml_playbook.html",
-        "heading": "The Machine Learning Playbook"
+        "id": "oos-2",
+        "question": "Who won the 2018 FIFA World Cup?",
+        "note": "",
+        "meaning": "",
+        "answer": "I couldn't find that in the DeeNexus playbooks.",
+        "refused": true,
+        "found": null,
+        "backed": null,
+        "citations": []
       },
       {
-        "n": 5,
-        "source": "ml_playbook.html",
-        "heading": "Every project rides the same route"
+        "id": "oos-4",
+        "question": "What is the current exchange rate of the naira to the dollar?",
+        "note": "",
+        "meaning": "",
+        "answer": "I couldn't find that in the DeeNexus playbooks.",
+        "refused": true,
+        "found": null,
+        "backed": null,
+        "citations": []
+      }
+    ]
+  },
+  {
+    "title": "Where it struggled",
+    "items": [
+      {
+        "id": "informal-2",
+        "question": "wetin be the rules wey I no suppose break for ML?",
+        "note": "This is its weakest answer. The question asks for the book’s three rules, but it found the wrong pages and wrote about the nine stops instead.",
+        "meaning": "What are the rules I must not break in machine learning?",
+        "answer": "Board the bus, follow the stops, and do not jump any [1]. Every project rides the same nine stops in order [5].",
+        "refused": false,
+        "found": false,
+        "backed": 0.5,
+        "citations": [
+          {
+            "numbers": [
+              1
+            ],
+            "books": [
+              "ml_playbook.html"
+            ],
+            "heading": "The Machine Learning Playbook"
+          },
+          {
+            "numbers": [
+              5
+            ],
+            "books": [
+              "ml_playbook.html"
+            ],
+            "heading": "Every project rides the same route"
+          }
+        ]
+      },
+      {
+        "id": "informal-5",
+        "question": "pls hw do i know if model dey overfit or the test score na lie",
+        "note": "The book backs this answer up, but it came from a different section from the two I expected, so I count it as a miss.",
+        "meaning": "Please, how do I know if my model is overfitting or the test score is misleading?",
+        "answer": "To know if a model is overfitting or if the score is misleading, compare the training and validation errors [3]. A model that memorises the training data fails on new data, so you should check for a small gap between training and validation errors to confirm it is not memorising [3]. Additionally, unlock the test set and score the chosen model only once to get an honest score that shows how it will truly perform on real future data [3].",
+        "refused": false,
+        "found": false,
+        "backed": 1.0,
+        "citations": [
+          {
+            "numbers": [
+              3
+            ],
+            "books": [
+              "ml_playbook.html"
+            ],
+            "heading": "How much should this flat cost? > Data at a glance: 2,400 past listings"
+          }
+        ]
       }
     ]
   }

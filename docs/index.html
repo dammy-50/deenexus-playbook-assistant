@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DeeNexus Playbook Assistant: live demo</title>
-<meta name="description" content="Ask a question about data analytics or machine learning. The assistant answers only from the DeeNexus course books and shows where each answer came from.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' http://localhost:7860 https://*.onrender.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>DeeNexus Playbook Assistant: real answers</title>
+<meta name="description" content="Real answers from a study helper that uses only the DeeNexus course books, shows where each answer came from, and says so when the books don’t cover something.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,36 +13,23 @@
 <link rel="stylesheet" href="demo.css">
 </head>
 <body>
-<header class="ask">
+<header class="top">
   <div class="wrap">
     <p class="name">DeeNexus Playbook Assistant</p>
-    <h1>Ask the course books a question</h1>
-    <p class="intro">This study helper answers from five DeeNexus Academy books on data analytics, machine learning and everyday AI. It shows which part of a book it used, and says so when the books don’t cover something.</p>
-    <form id="form">
-      <label for="question">Your question</label>
-      <div class="field">
-        <textarea id="question" rows="2" maxlength="500" placeholder="How do I know if my model is overfitting?" aria-describedby="status privacy" required></textarea>
-        <button id="send" type="submit" disabled>Ask</button>
-      </div>
-      <p id="status" class="status" role="status">Checking the live assistant…</p>
-      <p id="privacy" class="privacy">Please don’t type personal information. Your question is sent to Google’s Gemini to write the answer.</p>
-    </form>
+    <h1>A study helper that shows where its answers come from</h1>
+    <p class="intro">Students ask a question in their own words. It answers from five DeeNexus Academy books on data analytics, machine learning and everyday AI, points to the part it used, and says so when the books don’t cover something.</p>
   </div>
 </header>
 <main class="wrap">
-  <div id="answers" aria-live="polite"></div>
-  <section class="saved" aria-labelledby="saved-title">
-    <h2 id="saved-title">Or read a saved answer</h2>
-    <p>These are real answers from my 50-question test, copied word for word.</p>
-    <ul id="examples"></ul>
-  </section>
+  <p class="lead">Open a question to read the answer. These are 16 of the 50 questions I tested it with, and the answers are saved exactly as it gave them, including both of its misses. This page doesn’t take new questions.</p>
+  <div id="examples"></div>
   <section class="about" aria-labelledby="about-title">
     <h2 id="about-title">How well does it work?</h2>
-    <p>I wrote 50 test questions. For the 45 that the books cover, it found the right part of the book 43 times, and 44 answers were fully backed up by what it found. It turned away all 5 questions that had nothing to do with the course. Both misses were in Pidgin or casual English, which is what I plan to improve next.</p>
+    <p>I wrote 50 test questions, and a second AI model checked the answers against the books. Of the 45 questions the books cover, it found the right part of the book for 43, and 44 answers were fully backed up. It turned away all 5 questions that had nothing to do with the course. Both misses were in Pidgin or casual English, which is what I plan to improve next.</p>
     <p><a href="https://github.com/dammy-50/deenexus-playbook-assistant">See how it’s built and tested on GitHub</a></p>
   </section>
 </main>
-<noscript><p class="wrap">This page needs JavaScript to show answers. The results are also in the project on GitHub.</p></noscript>
+<noscript><p class="wrap">This page needs JavaScript to show the answers. The results are also in the project on GitHub.</p></noscript>
 <script src="demo.js"></script>
 </body>
 </html>
