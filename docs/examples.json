@@ -1,0 +1,81 @@
+[
+  {
+    "label": "An ordinary question",
+    "question": "Why is accuracy misleading for fraud detection?",
+    "answer": "Accuracy is misleading because a lazy model can achieve high accuracy while completely failing to catch any fraud [1]. For example, if a bank processes 10,000 transactions and 50 are fraud, a model that always says \"not fraud\" gets 99.5% accuracy, but has 0% recall, meaning 50 customers are robbed and nobody is alerted [1].",
+    "refused": false,
+    "citations": [
+      {
+        "n": 1,
+        "source": "ml_playbook.html",
+        "heading": "Choose how you score, before you train > The accuracy trap, Naija edition"
+      }
+    ]
+  },
+  {
+    "label": "A longer, practical question",
+    "question": "How can the Kano fabric store group its customers?",
+    "answer": "To group its customers, the store can use unsupervised clustering since there is no answer column [3]. \n\nYou can follow these practical steps:\n* **Clean and scale:** Remove test accounts (such as staff test rows), reduce skew, and scale every column [3].\n* **Test options:** Run K-Means for $k = 2$ to $8$, and also try hierarchical clustering and DBSCAN [5].\n* **Score the options:** Plot the elbow curve and compute the silhouette score to find the best number of groups (for example, choosing four groups where the elbow bends at 4).\n* **Check stability:** Rerun the model with different random seeds and on a random 80% sample to ensure the groups do not change by chance.\n* **Profile and name:** Average each column per group and give each group a clear, human name that marketing can actually use (such as Owambe Big Spenders, Detty December Shoppers, Steady Regulars, and Sleeping Customers) [2].",
+    "refused": false,
+    "citations": [
+      {
+        "n": 2,
+        "source": "ml_playbook.html",
+        "heading": "Who are our customers? > Data at a glance: 12,000 customers, no answer column"
+      },
+      {
+        "n": 3,
+        "source": "ml_playbook.html",
+        "heading": "Who are our customers? > Data at a glance: 12,000 customers, no answer column"
+      },
+      {
+        "n": 5,
+        "source": "ml_playbook.html",
+        "heading": "Who are our customers? > Data at a glance: 12,000 customers, no answer column"
+      }
+    ]
+  },
+  {
+    "label": "A question in Nigerian Pidgin",
+    "question": "abeg how I go clean my data before I start?",
+    "answer": "To clean your data before you start:\n\n1. **Find the problems first, then fix one thing at a time [1, 2].**\n2. **Ask, do not guess:** if a quantity or value is blank, find the real number rather than making one up [1, 2].\n3. **Handle duplicates:** keep one copy and remove repeated rows [1, 2].\n4. **Standardise text:** fix spaces and capital spellings (for example, turning `rice`, `Rice`, and `RICE` into a single spelling) [1, 2].\n\nIn Python, you can use `.str.strip().str.title()` for text, `df.drop_duplicates()` to remove repeats, and `df.isna().sum()` to count blanks [1]. In Excel, you can use Power Query where each fix is recorded as an Applied Step [2].",
+    "refused": false,
+    "citations": [
+      {
+        "n": 1,
+        "source": "playbook_python.html",
+        "heading": "The AI-Assisted Analyst’s Playbook > Clean the data"
+      },
+      {
+        "n": 2,
+        "source": "playbook_excel.html",
+        "heading": "The AI-Assisted Analyst’s Playbook > Clean the data"
+      }
+    ]
+  },
+  {
+    "label": "A question the books don't cover",
+    "question": "Who won the 2018 FIFA World Cup?",
+    "answer": "I couldn't find that in the DeeNexus playbooks.",
+    "refused": true,
+    "citations": []
+  },
+  {
+    "label": "The weakest answer in my 50-question test",
+    "question": "wetin be the rules wey I no suppose break for ML?",
+    "answer": "Board the bus, follow the stops, and do not jump any [1]. Every project rides the same nine stops in order [5].",
+    "refused": false,
+    "citations": [
+      {
+        "n": 1,
+        "source": "ml_playbook.html",
+        "heading": "The Machine Learning Playbook"
+      },
+      {
+        "n": 5,
+        "source": "ml_playbook.html",
+        "heading": "Every project rides the same route"
+      }
+    ]
+  }
+]
