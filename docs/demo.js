@@ -1,10 +1,6 @@
 "use strict";
 
-// The live service. Empty until it is switched on; localhost is used when testing on this computer.
-const LIVE_API = "";
-const API = ["localhost", "127.0.0.1"].includes(location.hostname) ? "http://localhost:7860" : LIVE_API;
-const WAKE_FOR_MS = 120000;
-
+// Shows saved answers from examples.json. Nothing on this page calls an AI model.
 const BOOKS = {
   "ml_playbook.html": "The Machine Learning Playbook",
   "playbook_python.html": "The Analyst’s Playbook, Python edition",
@@ -12,11 +8,6 @@ const BOOKS = {
   "workflow.html": "The Data Analytics Workflow",
   "DeeNexus-AI-for-Everyday-Work-Guide.pdf": "AI for Everyday Work",
 };
-
-const $ = (id) => document.getElementById(id);
-const session = crypto.randomUUID();
-let ready = false;
-let busy = false;
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -28,18 +19,21 @@ function el(tag, className, text) {
 // Text only: answers are never inserted as HTML.
 function inline(parent, text, onCite) {
   const clean = text.replace(/\$([a-z] *= *\d+|\d+|[a-z])\$/gi, "$1");
-  for (const part of clean.split(/(\*\*.+?\*\*|`[^`]+`|\[\d+(?:\s*,\s*\d+)*\])/)) {
+  for (const part of clean.split(/(\*\*.+?\*\*|`[^`]+`|\[\d+(?:\s*,\s*\d+)*\][.,:;?)]*)/)) {
     if (!part) continue;
     if (/^\*\*.+\*\*$/.test(part)) inline(parent.appendChild(el("strong")), part.slice(2, -2), onCite);
     else if (/^`.+`$/.test(part)) parent.append(el("code", "", part.slice(1, -1)));
     else if (/^\[\d/.test(part)) {
+      // Keep the numbers and the punctuation after them on one line.
+      const group = parent.appendChild(el("span", "cites"));
       for (const n of part.match(/\d+/g)) {
         const button = el("button", "cite", n);
         button.type = "button";
         button.setAttribute("aria-label", `Show source ${n}`);
         button.addEventListener("click", () => onCite(Number(n), button));
-        parent.append(button);
+        group.append(button);
       }
+      group.append(part.slice(part.indexOf("]") + 1));
     } else parent.append(part);
   }
 }
@@ -66,9 +60,22 @@ function prose(text, onCite) {
   return body;
 }
 
-function answerBlock(question, origin, result) {
-  const block = el("article", "answer");
-  block.append(el("h3", "", question), el("p", "origin", origin));
+function bookNames(books) {
+  const both = books.includes("playbook_python.html") && books.includes("playbook_excel.html");
+  if (both && books.length === 2) return "The Analyst’s Playbook, Python and Excel editions";
+  return books.map((b) => BOOKS[b] || b).join("; ");
+}
+
+function marking(item) {
+  if (item.refused) return "Correctly turned away. It only answers from the books, so it doesn’t guess.";
+  const found = item.found ? "Found the right part of the book." : "Missed the part of the book I expected.";
+  const backed = item.backed === 1 ? "The book backs up everything it said."
+    : `The book backs up ${Math.round(item.backed * 100)}% of what it said.`;
+  return `${found} ${backed}`;
+}
+
+function answer(item) {
+  const block = el("div", "answer");
   const rows = new Map();
   const onCite = (n, button) => {
     block.querySelectorAll(".on").forEach((x) => x.classList.remove("on"));
@@ -78,132 +85,47 @@ function answerBlock(question, origin, result) {
     row.classList.add("on");
     row.scrollIntoView({ block: "nearest" });
   };
-  block.append(prose(result.answer || "No answer came back. Please ask again.", onCite));
+  const main = block.appendChild(el("div"));
+  if (item.meaning) main.append(el("p", "meaning", `In standard English: ${item.meaning}`));
+  if (item.note) main.append(el("p", "note", item.note));
+  main.append(prose(item.answer, onCite));
 
-  const aside = el("aside", "sources");
-  if (result.citations.length) {
+  const aside = block.appendChild(el("div", "sources"));
+  if (item.citations.length) {
     aside.append(el("h4", "", "Where this came from"));
-    const list = aside.appendChild(el("ol"));
-    for (const c of result.citations) {
+    const list = aside.appendChild(el("ul"));
+    for (const c of item.citations) {
       const row = list.appendChild(el("li"));
-      const words = el("span", "", c.heading.split(" > ").pop());
-      words.append(el("span", "book", BOOKS[c.source] || c.source));
-      row.append(el("b", "", String(c.n)), words);
-      rows.set(c.n, row);
+      const heading = c.heading.split(" > ").pop();
+      const book = bookNames(c.books);
+      const words = el("span", "", heading === book ? "Opening section" : heading);
+      words.append(el("span", "book", book));
+      row.append(el("b", "", c.numbers.join(", ")), words);
+      c.numbers.forEach((n) => rows.set(n, row));
     }
-  } else if (result.refused) {
-    aside.append(el("h4", "", "No source"), el("p", "", "It only answers from the books, so it won’t guess."));
   }
-  block.append(aside);
+  aside.append(el("h4", "", "How the test marked it"), el("p", "", marking(item)));
   return block;
 }
 
-// The service lists cited passages in number order but without their numbers.
-function numbered(result) {
-  const used = [...new Set((result.answer.match(/\[\d+(?:\s*,\s*\d+)*\]/g) || [])
-    .flatMap((m) => m.match(/\d+/g).map(Number)))].sort((a, b) => a - b);
-  // A quiz lists every passage it was given, so there the list position is the number.
-  const same = used.length === result.citations.length;
-  return { ...result, citations: result.citations.map((c, i) => ({ ...c, n: same ? used[i] : i + 1 })) };
-}
-
-function setStatus(text) { $("status").textContent = text; }
-function refresh() { $("send").disabled = !ready || busy; }
-const pause = (ms) => new Promise((done) => setTimeout(done, ms));
-
-async function wake() {
-  if (!API) {
-    setStatus("The live assistant isn’t switched on yet. You can read the saved answers below.");
-    return;
-  }
-  const slow = setTimeout(() => setStatus(
-    "Waking the live assistant. This can take about a minute, so try a saved answer while you wait."), 1500);
-  const stopAt = Date.now() + WAKE_FOR_MS;
-  while (!ready && Date.now() < stopAt) {
-    try {
-      const r = await fetch(`${API}/health`, { signal: AbortSignal.timeout(stopAt - Date.now()) });
-      ready = r.ok;
-    } catch { /* still waking */ }
-    if (!ready) await pause(3000);
-  }
-  clearTimeout(slow);
-  setStatus(ready ? "The live assistant is ready. You can ask follow-up questions too."
-    : "The live assistant didn’t wake up. Reload the page to try again, or read a saved answer below.");
-  refresh();
-}
-
-async function ask(question) {
-  busy = true;
-  refresh();
-  setStatus("Looking in the books…");
-  let block;
+async function load() {
+  const root = document.getElementById("examples");
   try {
-    const r = await fetch(`${API}/ask`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ session_id: session, question }),
-      signal: AbortSignal.timeout(90000),
-    });
-    const data = await r.json();
-    if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "");
-    block = answerBlock(question, "Live answer", numbered(data));
-    $("question").value = "";
-    setStatus("Answered below. You can ask a follow-up question.");
-  } catch (err) {
-    // Only show wording that our own service wrote; browser errors mean little to a visitor.
-    const known = err.constructor === Error && err.message;
-    const why = known || "The assistant couldn’t be reached. Your question is still in the box, so you can try again.";
-    block = answerBlock(question, "No answer this time", { answer: why, citations: [] });
-    block.classList.add("error");
-    setStatus("That question didn’t get an answer. See below for why.");
-  }
-  show(block);
-  busy = false;
-  refresh();
-}
-
-function show(block) {
-  document.querySelectorAll(".answer.example").forEach((x) => x.remove());
-  document.querySelectorAll("#examples button").forEach((b) => b.setAttribute("aria-pressed", "false"));
-  $("answers").prepend(block);
-  block.scrollIntoView({
-    block: "start",
-    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-  });
-}
-
-async function loadExamples() {
-  try {
-    const examples = await (await fetch("examples.json")).json();
-    for (const example of examples) {
-      const button = el("button");
-      button.type = "button";
-      button.setAttribute("aria-pressed", "false");
-      button.append(el("span", "", example.question), el("span", "kind", example.label));
-      button.addEventListener("click", () => {
-        const block = answerBlock(example.question, `Saved answer. ${example.label}.`, example);
-        block.classList.add("example");
-        show(block);
-        button.setAttribute("aria-pressed", "true");
-      });
-      $("examples").appendChild(el("li")).append(button);
+    const response = await fetch("examples.json");
+    if (!response.ok) throw new Error(String(response.status));
+    const groups = await response.json();
+    for (const group of groups) {
+      const section = root.appendChild(el("section", "group"));
+      section.append(el("h2", "", group.title));
+      for (const item of group.items) {
+        const details = section.appendChild(el("details"));
+        details.append(el("summary", "", item.question), answer(item));
+      }
     }
+    root.querySelector("details").open = true;
   } catch {
-    $("examples").append(el("li", "", "The saved answers didn’t load. Reload the page to try again."));
+    root.replaceChildren(el("p", "", "The saved answers didn’t load. Reload the page to try again."));
   }
 }
 
-$("form").addEventListener("submit", (event) => {
-  event.preventDefault();
-  const question = $("question").value.trim();
-  if (question && ready && !busy) ask(question);
-});
-$("question").addEventListener("keydown", (event) => {
-  if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
-    event.preventDefault();
-    $("form").requestSubmit();
-  }
-});
-
-loadExamples();
-wake();
+load();

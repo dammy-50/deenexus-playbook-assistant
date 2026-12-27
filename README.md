@@ -4,7 +4,9 @@
 
 DeeNexus Academy teaches data analytics, machine learning and everyday AI. Its students get course books called playbooks. With this assistant, a student types a question and gets a short answer in seconds, without searching through pages. If the books don't cover the question, it says so.
 
-**See the results:** the test scores, a chart and real answers are saved in the second notebook, so you can read them without running anything.
+**See it answer:** [the demo page](https://dammy-50.github.io/deenexus-playbook-assistant/) shows 16 real answers from my 50-question test, with their sources and both of its misses. The answers are saved, so the page doesn't take new questions.
+
+**See the results:** the test scores, a chart and real answers are also saved in the second notebook, so you can read them without running anything.
 
 | Notebook | Open |
 |---|---|
@@ -19,8 +21,8 @@ A student asks: *"abeg how I go clean my data before I start?"* (Pidgin for "ple
 
 The assistant finds the "Clean the data" section and answers, in part:
 
-> 1. Find the problems first, then fix one thing at a time [1, 2].
-> 2. Ask questions rather than guessing—for example, if a quantity or value is blank, find the real number instead of making one up [1, 2].
+> 1. **Find the problems first, then fix one thing at a time [1, 2].**
+> 2. **Ask, do not guess:** if a quantity or value is blank, find the real number rather than making one up [1, 2].
 
 The numbers in brackets point to the parts of the book it used, so the student can open them and check.
 
@@ -128,7 +130,7 @@ Locally:
 
 ```bash
 pip install -e ".[gemini,serve,dev]"
-pytest                                   # 51 tests, offline, no API keys needed
+pytest                                   # 81 tests, offline, no API keys needed
 export GEMINI_API_KEY=...                # PowerShell: $env:GEMINI_API_KEY="..."
 python -m playbook_assistant.cli build-index --out index
 python eval/run_eval.py --index index
