@@ -11,13 +11,13 @@ import hashlib
 import os
 import re
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import Literal, Protocol
 
 import numpy as np
 
 from . import config
-from .retry import RetriesExhausted, call_with_retry
+from .retry import BACKOFF, RetriesExhausted, call_with_retry
 
 Task = Literal["document", "query"]
 _TASK_TYPES = {"document": "RETRIEVAL_DOCUMENT", "query": "RETRIEVAL_QUERY"}
@@ -56,7 +56,10 @@ class GeminiEmbedder:
         batch_size: int = 32,
         client=None,
         sleep: Callable[[float], None] = time.sleep,
+        backoff: Sequence[float] = BACKOFF,
+        timeout_ms: int | None = None,
     ):
+        self.backoff, self.timeout_ms = backoff, timeout_ms
         self.model, self.dim, self.batch_size, self.sleep = model, dim, batch_size, sleep
         self._client = client
 
@@ -65,7 +68,10 @@ class GeminiEmbedder:
         if self._client is None:
             from google import genai
 
-            self._client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
+            self._client = genai.Client(
+                api_key=os.environ.get("GEMINI_API_KEY"),
+                http_options={"timeout": self.timeout_ms} if self.timeout_ms else None,
+            )
         return self._client
 
     def _call(self, batch: list[str], task: Task):
@@ -74,6 +80,7 @@ class GeminiEmbedder:
             return call_with_retry(
                 lambda: self.client.models.embed_content(model=self.model, contents=batch, config=cfg),
                 self.sleep,
+                self.backoff,
             )
         except RetriesExhausted as exc:
             raise EmbeddingError(

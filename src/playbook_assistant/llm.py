@@ -8,11 +8,11 @@ from __future__ import annotations
 
 import os
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import Protocol
 
 from . import config
-from .retry import call_with_retry
+from .retry import BACKOFF, call_with_retry
 
 
 class LLMError(Exception):
@@ -35,7 +35,11 @@ class FakeLLM:
 
 class GeminiLLM:
     def __init__(self, model: str | None = None, client=None,
-                 sleep: Callable[[float], None] = time.sleep):
+                 sleep: Callable[[float], None] = time.sleep,
+                 backoff: Sequence[float] = BACKOFF, max_output_tokens: int | None = None,
+                 timeout_ms: int | None = None):
+        self.backoff, self.timeout_ms = backoff, timeout_ms
+        self.max_output_tokens = max_output_tokens
         self.model = model or os.environ.get("GEMINI_MODEL") or config.GEN_MODEL
         self._client, self.sleep = client, sleep
 
@@ -44,7 +48,10 @@ class GeminiLLM:
         if self._client is None:
             from google import genai
 
-            self._client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
+            self._client = genai.Client(
+                api_key=os.environ.get("GEMINI_API_KEY"),
+                http_options={"timeout": self.timeout_ms} if self.timeout_ms else None,
+            )
         return self._client
 
     def generate(self, system: str, messages: list[dict]) -> str:
@@ -53,12 +60,16 @@ class GeminiLLM:
              "parts": [{"text": m["content"]}]}
             for m in messages
         ]
+        cfg: dict = {"system_instruction": system}
+        if self.max_output_tokens:
+            cfg["max_output_tokens"] = self.max_output_tokens
         try:
             resp = call_with_retry(
                 lambda: self.client.models.generate_content(
-                    model=self.model, contents=contents, config={"system_instruction": system}
+                    model=self.model, contents=contents, config=cfg
                 ),
                 self.sleep,
+                self.backoff,
             )
         except Exception as exc:  # google.genai.errors.APIError and network errors
             raise LLMError(f"Gemini request failed: {exc}") from exc
