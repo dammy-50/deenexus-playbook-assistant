@@ -42,18 +42,18 @@ I wrote 50 test questions: 40 ordinary ones, 5 in Pidgin or casual English, and 
 | Was the right part of the book among the five passages it found? | 43 of 45 questions |
 | Was the right part the very first passage? | 39 of 45 |
 | Did it refuse the questions that aren't in the books? | 5 of 5 |
-| Was everything it said backed up by the book? | Yes in all 15 answers checked so far. 30 are still to be checked. |
-| How long did a typical answer take? | 1.8 seconds |
+| Was everything it said backed up by the book? | Fully in 44 of 45 answers, and half in the other one |
+| How long did a typical answer take? | 2.2 seconds |
 
 ### Where it went wrong
 
-Both misses came from the five Pidgin and casual questions. One was *"wetin be the rules wey I no suppose break for ML?"* ("what are the rules I must not break in machine learning?"). The book has a section called "Three rules you never break", but the assistant missed it and gave weak advice about following the steps in order. With 2 of 5 missed, students who write this way get a worse service, and that is what I plan to work on next.
+Both misses came from the five Pidgin and casual questions. One was *"wetin be the rules wey I no suppose break for ML?"* ("what are the rules I must not break in machine learning?"). The book has a section called "Three rules you never break", but the assistant missed it and gave weak advice about following the steps in order. It is also the one answer that was only half backed up by the book. With 2 of 5 missed, students who write this way get a worse service, and that is what I plan to work on next.
 
 ### What it cannot do
 
 - It knows only the DeeNexus playbooks.
 - 50 questions is a small test. One question moves a score by about 2 points.
-- Another AI model checks whether answers are backed up by the book, and it can make mistakes, so I check some of its marks by hand.
+- Another AI model checks whether answers are backed up by the book, and it can make mistakes, so treat that score as a guide and not as proof.
 - It forgets a conversation when the server restarts.
 
 ---
@@ -101,10 +101,10 @@ flowchart LR
 | Setup | hit@1 | hit@5 | Faithfulness | Refusal accuracy |
 |---|---|---|---|---|
 | Lexical baseline (hashed bag of words, offline) | 0.16 | 0.42 | n/a | n/a |
-| Gemini embeddings + NumPy store | 0.87 | 0.96 | 1.00 on the 15 answers graded so far | 1.00 |
+| Gemini embeddings + NumPy store | 0.87 | 0.96 | 0.99 | 1.00 |
 | Gemini embeddings + pgvector | not run yet | not run yet | not run yet | not run yet |
 
-Faithfulness is the share of claims in an answer that the cited passages support, scored by a separate model call that acts as judge. The Gemini free tier allows 20 judge calls a day, so grading runs over several days.
+Faithfulness is the share of claims in an answer that the cited passages support, scored by a separate model call that acts as judge. The Gemini free tier allows 20 judge calls a day, so grading the 45 answers took several days.
 
 The AI for Everyday Work guide exists only as a PDF, so its chunks are whole pages rather than sections. Conversation memory is capped at 1,000 sessions. Session IDs must be random, such as a UUID, and each client address gets 20 questions a minute.
 
